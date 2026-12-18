@@ -288,7 +288,7 @@ static void on_activate(
     s_window = gtk_application_window_new(app);
 
     gtk_window_set_title(GTK_WINDOW(s_window), "PowerToys");
-    gtk_window_set_icon_name(GTK_WINDOW(s_window), "preferences-other");
+    gtk_window_set_icon_name(GTK_WINDOW(s_window), "applications-other");
     gtk_window_set_default_size(GTK_WINDOW(s_window), 460, 340);
     gtk_window_set_position(GTK_WINDOW(s_window), GTK_WIN_POS_CENTER);
 

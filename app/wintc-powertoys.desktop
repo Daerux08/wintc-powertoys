@@ -3,6 +3,6 @@ Type=Application
 Name=PowerToys
 Comment=Add and remove extra desktop features
 Exec=wintc-powertoys
-Icon=preferences-other
+Icon=applications-other
 Categories=Utility;GTK;
 StartupNotify=true
