@@ -100,7 +100,8 @@ gboolean wintc_pt_context_add_tray_widget(
 /**
  * Adds an action to the taskbar window, which can then be activated over
  * D-Bus (org.gtk.Actions on the taskbar's window/1). It is removed when the
- * toy is disabled.
+ * toy is disabled. If the taskbar already had an action with that name (eg.
+ * "taskmgr" for its menu's Task Manager item), it's put back then.
  */
 void wintc_pt_context_add_action(
     WinTCPtContext* ctx,

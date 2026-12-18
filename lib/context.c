@@ -14,6 +14,7 @@ struct _WinTCPtContext
     GSList*    list_clock_hooks;
     GSList*    list_widgets;
     GSList*    list_actions;
+    GSList*    list_replaced; // Taskbar actions ours replaced
 };
 
 typedef struct _ClockHook
@@ -99,6 +100,16 @@ void wintc_pt_context_free(
     }
 
     g_slist_free_full(ctx->list_actions, g_object_unref);
+
+    for (GSList* iter = ctx->list_replaced; iter; iter = iter->next)
+    {
+        g_action_map_add_action(
+            G_ACTION_MAP(ctx->window),
+            G_ACTION(iter->data)
+        );
+    }
+
+    g_slist_free_full(ctx->list_replaced, g_object_unref);
 
     g_free(ctx->dir);
     g_free(ctx);
@@ -208,6 +219,18 @@ void wintc_pt_context_add_action(
     GAction*        action
 )
 {
+    GAction* existing =
+        g_action_map_lookup_action(
+            G_ACTION_MAP(ctx->window),
+            g_action_get_name(action)
+        );
+
+    if (existing)
+    {
+        ctx->list_replaced =
+            g_slist_prepend(ctx->list_replaced, g_object_ref(existing));
+    }
+
     ctx->list_actions =
         g_slist_prepend(ctx->list_actions, g_object_ref(action));
 

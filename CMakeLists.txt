@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.14)
 
 project(
     wintc-powertoys
-    VERSION 0.2.2
+    VERSION 0.3.1
     DESCRIPTION "PowerToys for xfce-winxp-tc"
     LANGUAGES C
 )
@@ -167,6 +167,32 @@ add_toy(
     RESOURCES appstyles.css srchbar.ui
     LIBRARIES PkgConfig::GIO_UNIX PkgConfig::COMGTK PkgConfig::EXEC
               PkgConfig::REGISTRY PkgConfig::SHELLDPA PkgConfig::SHLANG
+)
+
+add_toy(
+    taskmgr
+    SOURCES   toy.c
+)
+
+# The Task Manager window is its own program, installed with the toy
+#
+add_executable(
+    wintc-pt-taskmgr
+    toys/taskmgr/taskmgr.c
+    toys/taskmgr/procs.c
+    toys/taskmgr/nvml.c
+)
+target_link_libraries(
+    wintc-pt-taskmgr
+    PRIVATE PkgConfig::GTK3 PkgConfig::GIO_UNIX PkgConfig::X11 ${CMAKE_DL_LIBS}
+)
+set_target_properties(
+    wintc-pt-taskmgr PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/toys/taskmgr
+)
+install(
+    TARGETS wintc-pt-taskmgr
+    RUNTIME DESTINATION ${BUNDLE_DIR}/taskmgr
 )
 
 # Tests

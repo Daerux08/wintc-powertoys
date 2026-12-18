@@ -1,0 +1,7 @@
+[PowerToy]
+Name=Task Manager
+Description=A simpler task manager that groups processes into Apps, Background processes and System, with CPU, memory, GPU and network use. Opens from the taskbar's Task Manager menu item.
+Version=@PROJECT_VERSION@
+Icon=utilities-system-monitor
+Program=taskband
+ApiVersion=1

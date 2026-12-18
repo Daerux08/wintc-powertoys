@@ -57,6 +57,9 @@ A change to any of these can break PowerToys:
 - **D-Bus**: `wintc-powertoys --search` activates the `toggle-search` action through
   `org.gtk.Actions` on `uk.co.oddmatics.wintc.taskband`, object
   `/uk/co/oddmatics/wintc/taskband/window/1`.
+- **Taskbar actions**: the right-click menu's Task Manager item activates the window action
+  `taskmgr`. A toy that adds an action with the same name replaces it, and the taskbar's own is
+  put back when the toy is turned off.
 - **wintc-shelldpa**: `wintc_dpa_create_popup()`, `wintc_dpa_show_popup()` and
   `wintc_get_display_protocol_in_use()`.
 - **Search** also uses wintc-comgtk, wintc-exec, wintc-registry and wintc-shlang, the

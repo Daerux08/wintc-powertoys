@@ -12,6 +12,12 @@ This is an unofficial, experimental project. Please report problems here, not to
 - **Language Indicator**: shows the keyboard layout in use (EN, BG...) in the notification area;
   click it to switch layouts.
 - **Search**: press Windows+S, or click Search in the Start menu, to find apps, settings and files.
+- **Task Manager**: a simpler task manager. Processes are grouped into Apps, Background processes
+  and System, and by program within those (a browser's tabs sit under the browser). It shows
+  CPU, memory, GPU (NVIDIA) and network use, and can end tasks. It opens from Task Manager in
+  the taskbar's right-click menu; with the toy off, that opens the taskbar's own again. To
+  open the same one with Ctrl+Shift+Esc, set that shortcut to run
+  `wintc-powertoys --taskmgr`.
 
 To open Search with Windows+S, set that shortcut to run `wintc-powertoys --search`. With the
 Search toy turned off, this opens Catfish or the Xfce app finder instead.

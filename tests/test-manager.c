@@ -109,6 +109,32 @@ static void test_crashed(void)
     check("three", TRUE, TRUE, FALSE, "1.0");
 }
 
+static void test_program_kept_runnable(void)
+{
+    gchar* prog = g_build_filename(s_bundle, "prog", "helper", NULL);
+    gchar* data = g_build_filename(s_bundle, "prog", "toy.css", NULL);
+
+    make_toy(s_bundle, "prog", "1.0");
+    g_assert_true(g_file_set_contents(prog, "#!/bin/sh\n", -1, NULL));
+    g_assert_true(g_file_set_contents(data, "", -1, NULL));
+    g_assert_cmpint(g_chmod(prog, 0755), ==, 0);
+
+    g_assert_true(wintc_pt_manager_add("prog", NULL));
+
+    gchar* installed =
+        g_build_filename(
+            g_get_user_data_dir(), "wintc", "powertoys", "prog", NULL
+        );
+    gchar* prog_inst = g_build_filename(installed, "helper",  NULL);
+    gchar* data_inst = g_build_filename(installed, "toy.css", NULL);
+
+    g_assert_true(g_file_test(prog_inst, G_FILE_TEST_IS_EXECUTABLE));
+    g_assert_false(g_file_test(data_inst, G_FILE_TEST_IS_EXECUTABLE));
+
+    g_free(prog); g_free(data); g_free(installed);
+    g_free(prog_inst); g_free(data_inst);
+}
+
 static void test_bad_ids(void)
 {
     const gchar* ids[] = { "", "..", "../x", "a/b", "A", NULL };
@@ -143,6 +169,8 @@ int main(
     g_test_add_func("/manager/update",    test_update);
     g_test_add_func("/manager/crashed",   test_crashed);
     g_test_add_func("/manager/bad-ids",   test_bad_ids);
+    g_test_add_func("/manager/program-kept-runnable",
+                    test_program_kept_runnable);
 
     return g_test_run();
 }
