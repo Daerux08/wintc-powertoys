@@ -1,0 +1,71 @@
+.wintc-calendar
+{
+    background-color: #ffffff;
+}
+
+.wintc-calendar > box
+{
+    border: 1px solid #0054e3;
+}
+
+.wintc-calendar calendar
+{
+    background-color: #ffffff;
+    border:           none;
+    color:            #000000;
+    padding:          3px;
+}
+
+.wintc-calendar calendar.header
+{
+    background-color: #0054e3;
+    background-image: none;
+    border:           none;
+    color:            #ffffff;
+    font-weight:      bold;
+}
+
+.wintc-calendar calendar.button,
+.wintc-calendar calendar.button:hover
+{
+    background-color: transparent;
+    color:            #ffffff;
+}
+
+.wintc-calendar calendar.button:hover
+{
+    background-color: #3c7ff0;
+}
+
+.wintc-calendar calendar.highlight
+{
+    background-color: #ffffff;
+    color:            #0054e3;
+}
+
+.wintc-calendar calendar:indeterminate
+{
+    color: #aca899;
+}
+
+.wintc-calendar calendar:selected
+{
+    background-color: #316ac5;
+    border-radius:    0;
+    color:            #ffffff;
+}
+
+.wintc-calendar button
+{
+    background:  none;
+    border:      none;
+    box-shadow:  none;
+    color:       #000000;
+    font-weight: bold;
+    padding:     3px 6px 5px;
+}
+
+.wintc-calendar button:hover
+{
+    color: #0054e3;
+}

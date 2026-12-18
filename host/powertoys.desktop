@@ -1,0 +1,5 @@
+[ShToolbar]
+Name=PowerToys
+Lib=libwintc-toolbar-powertoys.so
+UseInBrowser=false
+UseInChrome=true

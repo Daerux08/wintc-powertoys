@@ -1,0 +1,147 @@
+cmake_minimum_required(VERSION 3.14)
+
+project(
+    wintc-powertoys
+    VERSION 0.1.0
+    DESCRIPTION "PowerToys for xfce-winxp-tc"
+    LANGUAGES C
+)
+
+include(GNUInstallDirs)
+include(CTest)
+find_package(PkgConfig REQUIRED)
+
+pkg_check_modules(GTK3     REQUIRED IMPORTED_TARGET gtk+-3.0)
+pkg_check_modules(SHELLDPA REQUIRED IMPORTED_TARGET wintc-shelldpa)
+pkg_check_modules(SHELLEXT REQUIRED IMPORTED_TARGET wintc-shellext)
+
+set(CMAKE_C_STANDARD 11)
+add_compile_options(-Wall -Wextra -Werror)
+
+set(BUNDLE_DIR ${CMAKE_INSTALL_LIBDIR}/wintc/powertoys)
+
+# The API library
+#
+add_library(
+    wintc-powertoys-lib SHARED
+    lib/context.c
+    lib/manager.c
+)
+set_target_properties(
+    wintc-powertoys-lib PROPERTIES
+    OUTPUT_NAME wintc-powertoys
+    VERSION     ${PROJECT_VERSION}
+    SOVERSION   ${PROJECT_VERSION_MAJOR}
+)
+target_compile_definitions(
+    wintc-powertoys-lib
+    PRIVATE WINTC_PT_BUNDLE_DIR="${CMAKE_INSTALL_FULL_LIBDIR}/wintc/powertoys"
+)
+target_link_libraries(
+    wintc-powertoys-lib
+    PUBLIC  PkgConfig::GTK3
+    PRIVATE PkgConfig::SHELLDPA
+)
+install(
+    TARGETS wintc-powertoys-lib
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+install(
+    FILES lib/powertoys.h
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/wintc
+)
+
+# The taskbar host, installed as a wintc shell toolbar
+#
+add_library(wintc-toolbar-powertoys MODULE host/taskband.c)
+target_link_libraries(
+    wintc-toolbar-powertoys
+    PRIVATE wintc-powertoys-lib PkgConfig::SHELLEXT ${CMAKE_DL_LIBS}
+)
+install(
+    TARGETS wintc-toolbar-powertoys
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/wintc/toolbar
+)
+install(
+    FILES host/powertoys.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/wintc/toolbar
+)
+
+# The PowerToys window
+#
+add_executable(wintc-powertoys app/main.c)
+target_link_libraries(wintc-powertoys PRIVATE wintc-powertoys-lib)
+install(TARGETS wintc-powertoys RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(
+    FILES app/wintc-powertoys.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+)
+
+# Toys - each is a directory with toy.so, toy.ini and any other files it uses
+#
+function(add_toy ID)
+    cmake_parse_arguments(TOY "" "" "SOURCES;FILES;LIBRARIES" ${ARGN})
+
+    set(TOY_DIR toys/${ID})
+    list(TRANSFORM TOY_SOURCES PREPEND ${TOY_DIR}/)
+    list(TRANSFORM TOY_FILES   PREPEND ${TOY_DIR}/)
+
+    configure_file(
+        ${TOY_DIR}/toy.ini.in
+        ${CMAKE_CURRENT_BINARY_DIR}/${TOY_DIR}/toy.ini
+        @ONLY
+    )
+
+    add_library(toy-${ID} MODULE ${TOY_SOURCES})
+    set_target_properties(
+        toy-${ID} PROPERTIES
+        PREFIX                   ""
+        OUTPUT_NAME              toy
+        LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${TOY_DIR}
+    )
+    target_link_libraries(
+        toy-${ID}
+        PRIVATE wintc-powertoys-lib ${TOY_LIBRARIES}
+    )
+
+    install(
+        TARGETS toy-${ID}
+        LIBRARY DESTINATION ${BUNDLE_DIR}/${ID}
+    )
+    install(
+        FILES ${CMAKE_CURRENT_BINARY_DIR}/${TOY_DIR}/toy.ini ${TOY_FILES}
+        DESTINATION ${BUNDLE_DIR}/${ID}
+    )
+endfunction()
+
+add_toy(
+    calendar
+    SOURCES   calendar.c
+    FILES     calendar.css
+    LIBRARIES PkgConfig::SHELLDPA
+)
+
+# Tests
+#
+if (BUILD_TESTING)
+    add_executable(test-manager tests/test-manager.c)
+    target_link_libraries(test-manager PRIVATE wintc-powertoys-lib)
+    add_test(NAME manager COMMAND test-manager)
+endif()
+
+# Debian package
+#
+set(CPACK_GENERATOR                 DEB)
+set(CPACK_PACKAGING_INSTALL_PREFIX  /usr)
+set(CPACK_PACKAGE_CONTACT           "Daerux08 <Daerux08@users.noreply.github.com>")
+set(CPACK_DEBIAN_FILE_NAME          DEB-DEFAULT)
+set(CPACK_DEBIAN_PACKAGE_SECTION    x11)
+set(
+    CPACK_DEBIAN_PACKAGE_DEPENDS
+    "libc6, libgtk-3-0t64 | libgtk-3-0, libwintc-shelldpa, libwintc-shellext, wintc-taskband"
+)
+set(
+    CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
+    ${CMAKE_CURRENT_SOURCE_DIR}/packaging/triggers
+)
+include(CPack)

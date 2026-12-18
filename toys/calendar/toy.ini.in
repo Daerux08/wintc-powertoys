@@ -1,0 +1,7 @@
+[PowerToy]
+Name=Calendar
+Description=Click the taskbar clock to open a month calendar.
+Version=@PROJECT_VERSION@
+Icon=calendar
+Program=taskband
+ApiVersion=1
