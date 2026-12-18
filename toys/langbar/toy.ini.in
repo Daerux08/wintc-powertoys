@@ -1,0 +1,7 @@
+[PowerToy]
+Name=Language Indicator
+Description=Shows the keyboard layout in use (EN, BG...) in the notification area. Click it to switch layouts. Hidden while only one layout is set up.
+Version=@PROJECT_VERSION@
+Icon=preferences-desktop-keyboard
+Program=taskband
+ApiVersion=1

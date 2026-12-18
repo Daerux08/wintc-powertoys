@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.14)
 
 project(
     wintc-powertoys
-    VERSION 0.1.0
+    VERSION 0.2.1
     DESCRIPTION "PowerToys for xfce-winxp-tc"
     LANGUAGES C
 )
@@ -12,6 +12,12 @@ include(CTest)
 find_package(PkgConfig REQUIRED)
 
 pkg_check_modules(GTK3     REQUIRED IMPORTED_TARGET gtk+-3.0)
+pkg_check_modules(GIO_UNIX REQUIRED IMPORTED_TARGET gio-unix-2.0)
+pkg_check_modules(X11      REQUIRED IMPORTED_TARGET x11)
+pkg_check_modules(COMGTK   REQUIRED IMPORTED_TARGET wintc-comgtk)
+pkg_check_modules(EXEC     REQUIRED IMPORTED_TARGET wintc-exec)
+pkg_check_modules(REGISTRY REQUIRED IMPORTED_TARGET wintc-registry)
+pkg_check_modules(SHLANG   REQUIRED IMPORTED_TARGET wintc-shlang)
 pkg_check_modules(SHELLDPA REQUIRED IMPORTED_TARGET wintc-shelldpa)
 pkg_check_modules(SHELLEXT REQUIRED IMPORTED_TARGET wintc-shellext)
 
@@ -71,6 +77,11 @@ install(
 #
 add_executable(wintc-powertoys app/main.c)
 target_link_libraries(wintc-powertoys PRIVATE wintc-powertoys-lib)
+
+# Search used to be the Search toolbar, on the Service-Pack-1 branch of
+# xfce-winxp-tc - it would run alongside the toy
+#
+set(CPACK_DEBIAN_PACKAGE_CONFLICTS libwintc-toolbar-search)
 install(TARGETS wintc-powertoys RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(
     FILES app/wintc-powertoys.desktop
@@ -80,7 +91,9 @@ install(
 # Toys - each is a directory with toy.so, toy.ini and any other files it uses
 #
 function(add_toy ID)
-    cmake_parse_arguments(TOY "" "" "SOURCES;FILES;LIBRARIES" ${ARGN})
+    cmake_parse_arguments(
+        TOY "" "" "SOURCES;FILES;LIBRARIES;RESOURCES" ${ARGN}
+    )
 
     set(TOY_DIR toys/${ID})
     list(TRANSFORM TOY_SOURCES PREPEND ${TOY_DIR}/)
@@ -91,6 +104,27 @@ function(add_toy ID)
         ${CMAKE_CURRENT_BINARY_DIR}/${TOY_DIR}/toy.ini
         @ONLY
     )
+
+    # GResources, built into the toy
+    #
+    if (TOY_RESOURCES)
+        find_program(GLIB_COMPILE_RESOURCES glib-compile-resources REQUIRED)
+
+        set(RES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/${TOY_DIR}/res)
+        set(RES_C   ${CMAKE_CURRENT_BINARY_DIR}/${TOY_DIR}/resources.c)
+
+        list(TRANSFORM TOY_RESOURCES PREPEND ${RES_DIR}/)
+
+        add_custom_command(
+            OUTPUT  ${RES_C}
+            COMMAND ${GLIB_COMPILE_RESOURCES}
+                    --sourcedir=${RES_DIR} --generate-source
+                    --target=${RES_C} ${RES_DIR}/resources.xml
+            DEPENDS ${RES_DIR}/resources.xml ${TOY_RESOURCES}
+        )
+
+        list(APPEND TOY_SOURCES ${RES_C})
+    endif()
 
     add_library(toy-${ID} MODULE ${TOY_SOURCES})
     set_target_properties(
@@ -121,6 +155,20 @@ add_toy(
     LIBRARIES PkgConfig::SHELLDPA
 )
 
+add_toy(
+    langbar
+    SOURCES   langbar.c toy.c
+    LIBRARIES PkgConfig::COMGTK PkgConfig::X11
+)
+
+add_toy(
+    search
+    SOURCES   apps.c files.c srchbar.c toy.c
+    RESOURCES appstyles.css srchbar.ui
+    LIBRARIES PkgConfig::GIO_UNIX PkgConfig::COMGTK PkgConfig::EXEC
+              PkgConfig::REGISTRY PkgConfig::SHELLDPA PkgConfig::SHLANG
+)
+
 # Tests
 #
 if (BUILD_TESTING)
@@ -138,7 +186,7 @@ set(CPACK_DEBIAN_FILE_NAME          DEB-DEFAULT)
 set(CPACK_DEBIAN_PACKAGE_SECTION    x11)
 set(
     CPACK_DEBIAN_PACKAGE_DEPENDS
-    "libc6, libgtk-3-0t64 | libgtk-3-0, libwintc-shelldpa, libwintc-shellext, wintc-taskband"
+    "libc6, libgtk-3-0t64 | libgtk-3-0, libx11-6, libwintc-comgtk, libwintc-exec, libwintc-registry, libwintc-shelldpa, libwintc-shellext, libwintc-shlang, wintc-taskband"
 )
 set(
     CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA

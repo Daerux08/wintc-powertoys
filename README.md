@@ -9,6 +9,12 @@ This is an unofficial, experimental project. Please report problems here, not to
 ## Toys
 
 - **Calendar**: click the taskbar clock to open a month calendar.
+- **Language Indicator**: shows the keyboard layout in use (EN, BG...) in the notification area;
+  click it to switch layouts.
+- **Search**: press Windows+S, or click Search in the Start menu, to find apps, settings and files.
+
+To open Search with Windows+S, set that shortcut to run `wintc-powertoys --search`. With the
+Search toy turned off, this opens Catfish or the Xfce app finder instead.
 
 ## Using it
 
@@ -32,7 +38,8 @@ ctest --test-dir build
 cd build && cpack
 ```
 
-Install the `.deb` that `cpack` makes, then restart the taskbar.
+Install the `.deb` that `cpack` makes with `sudo apt install ./wintc-powertoys_*.deb` (apt
+removes the old Search toolbar from Service Pack 1, which it replaces), then restart the taskbar.
 
 ## Writing a toy
 

@@ -21,6 +21,9 @@ Program=taskband
 ApiVersion=1
 ```
 
+Resources (CSS, `.ui` files) can be built into the toy with `RESOURCES`, listed in the toy's
+`res/resources.xml`.
+
 `Program` is the program the toy runs in. Only `taskband` (the taskbar) exists so far.
 
 `wintc_powertoy_get()` returns a `WinTCPtToy` with two functions:
@@ -49,5 +52,14 @@ A change to any of these can break PowerToys:
   its window. We don't add a toolbar, so it logs a harmless warning.
 - **Taskbar contents**: they must exist once the taskbar window's `map-event` has been handled.
 - **Style classes**: the clock is the widget with the class `clock` inside `wintc-systray`.
+- **The notification area**: the `GtkBox` with the class `wintc-systray`. Tray widgets are added
+  at its start.
+- **D-Bus**: `wintc-powertoys --search` activates the `toggle-search` action through
+  `org.gtk.Actions` on `uk.co.oddmatics.wintc.taskband`, object
+  `/uk/co/oddmatics/wintc/taskband/window/1`.
 - **wintc-shelldpa**: `wintc_dpa_create_popup()`, `wintc_dpa_show_popup()` and
   `wintc_get_display_protocol_in_use()`.
+- **Search** also uses wintc-comgtk, wintc-exec, wintc-registry and wintc-shlang, the
+  `quick-launch` profile folder, and the `PinnedItems` value in
+  `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage` (Start menu pins, which
+  only Service Pack 1 has; elsewhere "Pin to Start menu" saves a pin nothing shows).

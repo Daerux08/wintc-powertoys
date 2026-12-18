@@ -1,0 +1,68 @@
+/*
+ * Fallback styles for the Search toolbar, themes can override these
+ */
+.wintc-srchbar-button
+{
+    min-width: 140px;
+    padding: 1px 6px;
+}
+
+.wintc-srchbar-popup
+{
+    background-color: #ffffff;
+    border: 1px solid #0831d9;
+}
+
+.wintc-srchbar-results,
+.wintc-srchbar-results row
+{
+    background-color: #ffffff;
+}
+
+.wintc-srchbar-results row
+{
+    padding: 3px 8px;
+}
+
+.wintc-srchbar-results row:selected,
+.wintc-srchbar-results row:hover
+{
+    background-color: #316ac5;
+    color: #ffffff;
+}
+
+.wintc-srchbar-results row:selected .wintc-srchbar-kind,
+.wintc-srchbar-results row:hover .wintc-srchbar-kind
+{
+    color: #ffffff;
+}
+
+.wintc-srchbar-section
+{
+    color: #0e2d9b;
+    font-weight: bold;
+    padding: 8px 8px 2px 8px;
+}
+
+.wintc-srchbar-best-name
+{
+    font-weight: bold;
+}
+
+.wintc-srchbar-kind
+{
+    color: #6d6d6d;
+}
+
+.wintc-srchbar-hint
+{
+    color: #6d6d6d;
+    padding: 24px;
+}
+
+.wintc-srchbar-entry-box
+{
+    background-color: #d6dff7;
+    border-top: 1px solid #a5b7e7;
+    padding: 6px;
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/daerux08/wintc-powertoys/search">
+    <file>appstyles.css</file>
+    <file>srchbar.ui</file>
+  </gresource>
+</gresources>

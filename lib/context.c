@@ -12,6 +12,8 @@ struct _WinTCPtContext
     GtkWindow* window;
     gchar*     dir;
     GSList*    list_clock_hooks;
+    GSList*    list_widgets;
+    GSList*    list_actions;
 };
 
 typedef struct _ClockHook
@@ -80,6 +82,24 @@ void wintc_pt_context_free(
         ctx->list_clock_hooks,
         (GDestroyNotify) clock_hook_free
     );
+
+    for (GSList* iter = ctx->list_widgets; iter; iter = iter->next)
+    {
+        gtk_widget_destroy(GTK_WIDGET(iter->data));
+    }
+
+    g_slist_free_full(ctx->list_widgets, g_object_unref);
+
+    for (GSList* iter = ctx->list_actions; iter; iter = iter->next)
+    {
+        g_action_map_remove_action(
+            G_ACTION_MAP(ctx->window),
+            g_action_get_name(G_ACTION(iter->data))
+        );
+    }
+
+    g_slist_free_full(ctx->list_actions, g_object_unref);
+
     g_free(ctx->dir);
     g_free(ctx);
 }
@@ -159,6 +179,39 @@ gboolean wintc_pt_context_on_clock_clicked(
     ctx->list_clock_hooks = g_slist_prepend(ctx->list_clock_hooks, hook);
 
     return TRUE;
+}
+
+gboolean wintc_pt_context_add_tray_widget(
+    WinTCPtContext* ctx,
+    GtkWidget*      widget
+)
+{
+    GtkWidget* systray =
+        find_by_style_class(GTK_WIDGET(ctx->window), "wintc-systray");
+
+    if (!GTK_IS_BOX(systray))
+    {
+        return FALSE;
+    }
+
+    ctx->list_widgets =
+        g_slist_prepend(ctx->list_widgets, g_object_ref_sink(widget));
+
+    gtk_box_pack_start(GTK_BOX(systray), widget, FALSE, FALSE, 0);
+    gtk_box_reorder_child(GTK_BOX(systray), widget, 0);
+
+    return TRUE;
+}
+
+void wintc_pt_context_add_action(
+    WinTCPtContext* ctx,
+    GAction*        action
+)
+{
+    ctx->list_actions =
+        g_slist_prepend(ctx->list_actions, g_object_ref(action));
+
+    g_action_map_add_action(G_ACTION_MAP(ctx->window), action);
 }
 
 void wintc_pt_context_show_popup(

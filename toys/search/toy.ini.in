@@ -1,0 +1,7 @@
+[PowerToy]
+Name=Search
+Description=Press Windows+S, or click Search in the Start menu, to find apps, settings and files as you type.
+Version=@PROJECT_VERSION@
+Icon=system-search
+Program=taskband
+ApiVersion=1

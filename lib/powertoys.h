@@ -87,6 +87,27 @@ gboolean wintc_pt_context_on_clock_clicked(
 );
 
 /**
+ * Adds a widget at the start of the notification area, before the programs'
+ * icons. It is destroyed when the toy is disabled.
+ *
+ * @return FALSE if this taskbar doesn't have a notification area.
+ */
+gboolean wintc_pt_context_add_tray_widget(
+    WinTCPtContext* ctx,
+    GtkWidget*      widget
+);
+
+/**
+ * Adds an action to the taskbar window, which can then be activated over
+ * D-Bus (org.gtk.Actions on the taskbar's window/1). It is removed when the
+ * toy is disabled.
+ */
+void wintc_pt_context_add_action(
+    WinTCPtContext* ctx,
+    GAction*        action
+);
+
+/**
  * Shows a popup made with wintc_dpa_create_popup() in the corner of the
  * screen, above the notification area.
  */

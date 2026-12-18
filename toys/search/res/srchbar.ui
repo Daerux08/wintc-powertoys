@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <!-- The toolbar shown on the taskband -->
+  <object class="GtkToolbar" id="toolbar">
+    <property name="visible">True</property>
+    <property name="valign">GTK_ALIGN_CENTER</property>
+
+    <child>
+      <object class="GtkToolItem">
+        <property name="visible">True</property>
+        <child>
+          <object class="GtkButton" id="button-search">
+            <property name="visible">True</property>
+            <property name="valign">GTK_ALIGN_CENTER</property>
+            <property name="tooltip-text" translatable="yes">Search apps and settings</property>
+
+            <child>
+              <object class="GtkBox">
+                <property name="visible">True</property>
+                <property name="orientation">horizontal</property>
+                <property name="spacing">4</property>
+
+                <child>
+                  <object class="GtkImage">
+                    <property name="visible">True</property>
+                    <property name="icon-name">system-search</property>
+                    <property name="pixel-size">16</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="visible">True</property>
+                    <property name="label" translatable="yes">Search</property>
+                    <property name="xalign">0</property>
+                    <property name="hexpand">True</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <style>
+              <class name="wintc-srchbar-button" />
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+
+  <!-- The contents of the popup that opens above the taskband -->
+  <object class="GtkBox" id="popup-box">
+    <property name="visible">True</property>
+    <property name="orientation">vertical</property>
+    <property name="width-request">420</property>
+    <property name="height-request">480</property>
+
+    <child>
+      <object class="GtkStack" id="stack-results">
+        <property name="visible">True</property>
+        <property name="vexpand">True</property>
+        <property name="transition-type">GTK_STACK_TRANSITION_TYPE_NONE</property>
+
+        <child>
+          <object class="GtkLabel">
+            <property name="visible">True</property>
+            <property name="label" translatable="yes">Type to search for apps and settings.</property>
+            <property name="wrap">True</property>
+            <property name="justify">GTK_JUSTIFY_CENTER</property>
+            <style>
+              <class name="wintc-srchbar-hint" />
+            </style>
+          </object>
+          <packing>
+            <property name="name">hint</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkLabel" id="label-no-results">
+            <property name="visible">True</property>
+            <property name="wrap">True</property>
+            <property name="justify">GTK_JUSTIFY_CENTER</property>
+            <style>
+              <class name="wintc-srchbar-hint" />
+            </style>
+          </object>
+          <packing>
+            <property name="name">none</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkScrolledWindow">
+            <property name="visible">True</property>
+            <property name="hscrollbar-policy">GTK_POLICY_NEVER</property>
+
+            <child>
+              <object class="GtkListBox" id="list-results">
+                <property name="visible">True</property>
+                <property name="selection-mode">GTK_SELECTION_BROWSE</property>
+                <property name="activate-on-single-click">True</property>
+                <style>
+                  <class name="wintc-srchbar-results" />
+                </style>
+              </object>
+            </child>
+          </object>
+          <packing>
+            <property name="name">results</property>
+          </packing>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkBox">
+        <property name="visible">True</property>
+        <property name="orientation">horizontal</property>
+
+        <child>
+          <object class="GtkEntry" id="entry-search">
+            <property name="visible">True</property>
+            <property name="hexpand">True</property>
+            <property name="primary-icon-name">system-search</property>
+            <property name="placeholder-text" translatable="yes">Type here to search</property>
+          </object>
+        </child>
+
+        <style>
+          <class name="wintc-srchbar-entry-box" />
+        </style>
+      </object>
+    </child>
+
+    <style>
+      <class name="wintc-srchbar-popup" />
+    </style>
+  </object>
+</interface>

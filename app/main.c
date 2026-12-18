@@ -401,11 +401,73 @@ static void on_activate(
     gtk_widget_show_all(s_window);
 }
 
+// Opens the Search toy's popup in the running taskbar - for the Win+S
+// shortcut and the Start menu. If the toy isn't on, fall back to another
+// search program.
+//
+static int open_search(void)
+{
+    GError*          error = NULL;
+    GDBusConnection* bus   = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, &error);
+    GVariant*        ret   = NULL;
+
+    if (bus)
+    {
+        ret =
+            g_dbus_connection_call_sync(
+                bus,
+                "uk.co.oddmatics.wintc.taskband",
+                "/uk/co/oddmatics/wintc/taskband/window/1",
+                "org.gtk.Actions",
+                "Activate",
+                g_variant_new("(sava{sv})", "toggle-search", NULL, NULL),
+                NULL,
+                G_DBUS_CALL_FLAGS_NONE,
+                -1,
+                NULL,
+                &error
+            );
+    }
+
+    if (ret)
+    {
+        g_variant_unref(ret);
+        g_object_unref(bus);
+        return 0;
+    }
+
+    g_message("powertoys: search isn't available: %s", error->message);
+    g_clear_error(&error);
+    g_clear_object(&bus);
+
+    const gchar* fallbacks[] = { "catfish", "xfce4-appfinder", NULL };
+
+    for (gint i = 0; fallbacks[i]; i++)
+    {
+        gchar* path = g_find_program_in_path(fallbacks[i]);
+
+        if (path && g_spawn_command_line_async(path, NULL))
+        {
+            g_free(path);
+            return 0;
+        }
+
+        g_free(path);
+    }
+
+    return 1;
+}
+
 int main(
     int   argc,
     char* argv[]
 )
 {
+    if (argc == 2 && g_strcmp0(argv[1], "--search") == 0)
+    {
+        return open_search();
+    }
+
     GtkApplication* app =
         gtk_application_new(APP_ID, G_APPLICATION_DEFAULT_FLAGS);
 
