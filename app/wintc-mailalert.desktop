@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Mail Alert
+Comment=Get pinged when an email or LinkedIn message arrives
+Exec=wintc-powertoys --mailalert
+Icon=internet-mail
+Categories=Network;Email;GTK;
+Keywords=mail;gmail;linkedin;notification;
+StartupNotify=false

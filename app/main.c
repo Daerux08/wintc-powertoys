@@ -547,6 +547,18 @@ int main(
         return open_taskmgr();
     }
 
+    // With the toy turned off, open PowerToys instead, to turn it on there
+    //
+    if (argc == 2 && g_strcmp0(argv[1], "--mailalert") == 0)
+    {
+        if (activate_taskband_action("mailalert"))
+        {
+            return 0;
+        }
+
+        argc = 1;
+    }
+
     GtkApplication* app =
         gtk_application_new(APP_ID, G_APPLICATION_DEFAULT_FLAGS);
 

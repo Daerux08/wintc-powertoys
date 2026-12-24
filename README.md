@@ -11,6 +11,13 @@ This is an unofficial, experimental project. Please report problems here, not to
 - **Calendar**: click the taskbar clock to open a month calendar.
 - **Language Indicator**: shows the keyboard layout in use (EN, BG...) in the notification area;
   click it to switch layouts.
+- **Mail Alert**: pings you when an email arrives in Gmail, with a sound and a balloon that stays
+  until you click it. It pings again every 5 minutes until you read the mail or go to
+  Gmail. "Remind me in 5 min" hides the balloon until then, and "Got it" hides it for 15 minutes. It can tell you about your main mail and LinkedIn messages, only LinkedIn
+  messages, or everything. Open **Mail Alert** from All Programs, or click its icon in the
+  notification area, to sign in to one or more Google
+  accounts, which
+  uses GNOME Online Accounts. It only reads: nothing in the mailbox is changed.
 - **Search**: press Windows+S, or click Search in the Start menu, to find apps, settings and files.
 - **Task Manager**: a simpler task manager. Processes are grouped into Apps, Background processes
   and System, and by program within those (a browser's tabs sit under the browser). It shows

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.14)
 
 project(
     wintc-powertoys
-    VERSION 0.3.1
+    VERSION 0.4.4
     DESCRIPTION "PowerToys for xfce-winxp-tc"
     LANGUAGES C
 )
@@ -84,7 +84,7 @@ target_link_libraries(wintc-powertoys PRIVATE wintc-powertoys-lib)
 set(CPACK_DEBIAN_PACKAGE_CONFLICTS libwintc-toolbar-search)
 install(TARGETS wintc-powertoys RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(
-    FILES app/wintc-powertoys.desktop
+    FILES app/wintc-powertoys.desktop app/wintc-mailalert.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
 )
 
@@ -162,6 +162,12 @@ add_toy(
 )
 
 add_toy(
+    mailalert
+    SOURCES   toy.c mailwatch.c goa.c
+    LIBRARIES PkgConfig::GIO_UNIX
+)
+
+add_toy(
     search
     SOURCES   apps.c files.c srchbar.c toy.c
     RESOURCES appstyles.css srchbar.ui
@@ -201,6 +207,21 @@ if (BUILD_TESTING)
     add_executable(test-manager tests/test-manager.c)
     target_link_libraries(test-manager PRIVATE wintc-powertoys-lib)
     add_test(NAME manager COMMAND test-manager)
+
+    add_executable(
+        test-mailwatch
+        tests/test-mailwatch.c
+        toys/mailalert/mailwatch.c
+    )
+    add_executable(test-goa tests/test-goa.c toys/mailalert/goa.c)
+    target_link_libraries(test-goa PRIVATE PkgConfig::GIO_UNIX)
+    add_test(NAME goa COMMAND test-goa)
+    target_compile_definitions(
+        test-mailwatch PRIVATE
+        "IDLE_SLICE=(G_USEC_PER_SEC / 2)" "OPEN_CHECK=(G_USEC_PER_SEC / 2)"
+    )
+    target_link_libraries(test-mailwatch PRIVATE PkgConfig::GIO_UNIX)
+    add_test(NAME mailwatch COMMAND test-mailwatch)
 endif()
 
 # Debian package
@@ -214,6 +235,7 @@ set(
     CPACK_DEBIAN_PACKAGE_DEPENDS
     "libc6, libgtk-3-0t64 | libgtk-3-0, libx11-6, libwintc-comgtk, libwintc-exec, libwintc-registry, libwintc-shelldpa, libwintc-shellext, libwintc-shlang, wintc-taskband"
 )
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "glib-networking, gnome-online-accounts-gtk, gnome-session-canberra")
 set(
     CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
     ${CMAKE_CURRENT_SOURCE_DIR}/packaging/triggers

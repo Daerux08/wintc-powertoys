@@ -1,0 +1,7 @@
+[PowerToy]
+Name=Mail Alert
+Description=Pings you when an email arrives, with a balloon that stays until you click it. Sign in to Google from the icon in the notification area.
+Version=@PROJECT_VERSION@
+Icon=internet-mail
+Program=taskband
+ApiVersion=1
