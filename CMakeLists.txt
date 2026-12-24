@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.14)
 
 project(
     wintc-powertoys
-    VERSION 0.4.4
+    VERSION 0.5.0
     DESCRIPTION "PowerToys for xfce-winxp-tc"
     LANGUAGES C
 )
@@ -14,6 +14,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK3     REQUIRED IMPORTED_TARGET gtk+-3.0)
 pkg_check_modules(GIO_UNIX REQUIRED IMPORTED_TARGET gio-unix-2.0)
 pkg_check_modules(X11      REQUIRED IMPORTED_TARGET x11)
+pkg_check_modules(XRANDR   REQUIRED IMPORTED_TARGET xrandr)
 pkg_check_modules(COMGTK   REQUIRED IMPORTED_TARGET wintc-comgtk)
 pkg_check_modules(EXEC     REQUIRED IMPORTED_TARGET wintc-exec)
 pkg_check_modules(REGISTRY REQUIRED IMPORTED_TARGET wintc-registry)
@@ -201,9 +202,25 @@ install(
     RUNTIME DESTINATION ${BUNDLE_DIR}/taskmgr
 )
 
+add_toy(
+    autodim
+    SOURCES   ddc.c gamma.c sun.c toy.c
+    FILES     autodim.css
+    LIBRARIES PkgConfig::SHELLDPA PkgConfig::X11 PkgConfig::XRANDR m
+)
+
 # Tests
 #
 if (BUILD_TESTING)
+    add_executable(
+        test-autodim
+        tests/test-autodim.c
+        toys/autodim/ddc.c
+        toys/autodim/sun.c
+    )
+    target_link_libraries(test-autodim PRIVATE PkgConfig::GIO_UNIX m)
+    add_test(NAME autodim COMMAND test-autodim)
+
     add_executable(test-manager tests/test-manager.c)
     target_link_libraries(test-manager PRIVATE wintc-powertoys-lib)
     add_test(NAME manager COMMAND test-manager)
@@ -233,7 +250,7 @@ set(CPACK_DEBIAN_FILE_NAME          DEB-DEFAULT)
 set(CPACK_DEBIAN_PACKAGE_SECTION    x11)
 set(
     CPACK_DEBIAN_PACKAGE_DEPENDS
-    "libc6, libgtk-3-0t64 | libgtk-3-0, libx11-6, libwintc-comgtk, libwintc-exec, libwintc-registry, libwintc-shelldpa, libwintc-shellext, libwintc-shlang, wintc-taskband"
+    "libc6, libgtk-3-0t64 | libgtk-3-0, libx11-6, libxrandr2, libwintc-comgtk, libwintc-exec, libwintc-registry, libwintc-shelldpa, libwintc-shellext, libwintc-shlang, wintc-taskband"
 )
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "glib-networking, gnome-online-accounts-gtk, gnome-session-canberra")
 set(

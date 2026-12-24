@@ -1,0 +1,7 @@
+[PowerToy]
+Name=Auto Dim
+Description=Dims the screen as it gets dark outside, going by where the sun is for your time zone's city. It sets the monitor's own brightness when the monitor allows it, otherwise it dims the picture. Click its icon in the notification area to set how bright the screen is by day and when dark.
+Version=@PROJECT_VERSION@
+Icon=display-brightness
+Program=taskband
+ApiVersion=1

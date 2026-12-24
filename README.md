@@ -8,6 +8,15 @@ This is an unofficial, experimental project. Please report problems here, not to
 
 ## Toys
 
+- **Auto Dim**: dims the screen as it gets dark outside. It works out where the sun is for your
+  time zone's city (no internet needed): full brightness in daylight, a smooth change through
+  dusk and dawn, and the night brightness once it's dark. Click its icon in the notification
+  area to set the daytime and night brightness. It sets the monitor's own brightness over
+  DDC/CI when it can, which needs you in the `i2c` group (`sudo usermod -aG i2c $USER`, then
+  log off and on); otherwise it dims the picture. If you change the brightness with the
+  monitor's buttons, it's left alone until the next dusk or dawn. To use another place than
+  your time zone's city, add `Latitude=` and `Longitude=` to `[AutoDim]` in
+  `~/.config/wintc/autodim.ini`. It does nothing in remote (xrdp) sessions.
 - **Calendar**: click the taskbar clock to open a month calendar.
 - **Language Indicator**: shows the keyboard layout in use (EN, BG...) in the notification area;
   click it to switch layouts.

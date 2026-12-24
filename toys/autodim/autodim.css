@@ -1,0 +1,19 @@
+.wintc-autodim
+{
+    background-color: #ffffff;
+}
+
+.wintc-autodim > box
+{
+    border: 1px solid #0054e3;
+}
+
+.wintc-autodim label
+{
+    color: #000000;
+}
+
+.wintc-autodim .dim-label
+{
+    color: #555555;
+}
