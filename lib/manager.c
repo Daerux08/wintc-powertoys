@@ -573,8 +573,9 @@ static WinTCPtToyInfo* load_toy_info(
         info->api_version =
             g_key_file_get_integer(ini, TOY_GROUP, "ApiVersion", NULL);
 
-        if (!info->name)
+        if (!info->name || !*(info->name))
         {
+            g_free(info->name);
             info->name = g_strdup(id);
         }
     }

@@ -906,6 +906,11 @@ static void wintc_toolbar_search_add_file_result(
     gchar* dirname  = g_path_get_dirname(path);
     gchar* where    = g_filename_display_name(dirname);
 
+    // File names can have line breaks in them, but a row has one line for it
+    //
+    g_strdelimit(name,  "\r\n\t", ' ');
+    g_strdelimit(where, "\r\n\t", ' ');
+
     if (g_str_has_prefix(where, g_get_home_dir()))
     {
         gchar* shortened =
@@ -919,7 +924,9 @@ static void wintc_toolbar_search_add_file_result(
     GtkWidget* label_name  = gtk_label_new(name);
     GtkWidget* label_where = gtk_label_new(where);
 
-    gtk_label_set_ellipsize(GTK_LABEL(label_name),  PANGO_ELLIPSIZE_END);
+    // The end of a file name matters too (v12-final.pdf)
+    //
+    gtk_label_set_ellipsize(GTK_LABEL(label_name),  PANGO_ELLIPSIZE_MIDDLE);
     gtk_label_set_ellipsize(GTK_LABEL(label_where), PANGO_ELLIPSIZE_START);
     gtk_label_set_xalign(GTK_LABEL(label_name),  0.0f);
     gtk_label_set_xalign(GTK_LABEL(label_where), 0.0f);

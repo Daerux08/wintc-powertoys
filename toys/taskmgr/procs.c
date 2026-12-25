@@ -276,7 +276,14 @@ static gchar* read_name(
     g_free(cmdline);
     g_free(path);
 
-    return name ? name : g_strdup(comm);
+    // The kernel cuts comm at 15 bytes, which can be in the middle of a letter
+    // in Cyrillic and others, and GLib and GTK can't handle half a letter
+    //
+    gchar* valid = g_utf8_make_valid(name ? name : comm, -1);
+
+    g_free(name);
+
+    return valid;
 }
 
 static TmProc* read_proc(

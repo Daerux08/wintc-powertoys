@@ -197,7 +197,6 @@ static void load_app_infos(void)
 
         GDesktopAppInfo* info = G_DESKTOP_APP_INFO(iter->data);
         const gchar*     id   = g_app_info_get_id(G_APP_INFO(info));
-        const gchar*     exe  = g_app_info_get_executable(G_APP_INFO(info));
 
         if (id)
         {
@@ -209,6 +208,19 @@ static void load_app_infos(void)
 
             g_free(base);
         }
+    }
+
+    // Programs last, as one can have several entries (PowerToys and Mail Alert)
+    //
+    for (GList* iter = apps; iter; iter = iter->next)
+    {
+        if (!G_IS_DESKTOP_APP_INFO(iter->data))
+        {
+            continue;
+        }
+
+        GDesktopAppInfo* info = G_DESKTOP_APP_INFO(iter->data);
+        const gchar*     exe  = g_app_info_get_executable(G_APP_INFO(info));
 
         if (exe)
         {
@@ -231,9 +243,11 @@ static GDesktopAppInfo* find_app_info(
         return NULL;
     }
 
-    gchar*           lower = g_utf8_strdown(name, -1);
+    gchar*           valid = g_utf8_make_valid(name, -1);
+    gchar*           lower = g_utf8_strdown(valid, -1);
     GDesktopAppInfo* info  = g_hash_table_lookup(s_app_infos, lower);
 
+    g_free(valid);
     g_free(lower);
 
     return info;
@@ -368,7 +382,7 @@ static GHashTable* find_windowed_pids(void)
 
                 name = info ?
                     g_strdup(g_app_info_get_name(G_APP_INFO(info))) :
-                    g_strdup(hint.res_class);
+                    g_utf8_make_valid(hint.res_class, -1);
 
                 XFree(hint.res_name);
                 XFree(hint.res_class);

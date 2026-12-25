@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.14)
 
 project(
     wintc-powertoys
-    VERSION 0.5.0
+    VERSION 0.5.1
     DESCRIPTION "PowerToys for xfce-winxp-tc"
     LANGUAGES C
 )

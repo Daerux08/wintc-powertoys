@@ -78,6 +78,8 @@
           <object class="GtkLabel" id="label-no-results">
             <property name="visible">True</property>
             <property name="wrap">True</property>
+            <property name="wrap-mode">PANGO_WRAP_WORD_CHAR</property>
+            <property name="max-width-chars">40</property>
             <property name="justify">GTK_JUSTIFY_CENTER</property>
             <style>
               <class name="wintc-srchbar-hint" />

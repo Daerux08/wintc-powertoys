@@ -1245,8 +1245,7 @@ static void session(
                 !imap_command(
                     &imap, "EXAMINE INBOX", on_examine_line, box, error
                 ) ||
-                validity != box->validity ||
-                !check_open(&imap, box, FALSE, error)
+                validity != box->validity
             )
             {
                 if (validity != box->validity)
@@ -1256,7 +1255,14 @@ static void session(
                 break;
             }
 
+            // Set before checking, as more can arrive during that
+            //
             imap.exists = exists || box->next != next;
+
+            if (!check_open(&imap, box, FALSE, error))
+            {
+                break;
+            }
         }
     }
 

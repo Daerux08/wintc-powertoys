@@ -18,6 +18,8 @@ static MailWatchState s_last_state;
 static const gchar* s_token;
 static gint         s_arrived;
 static gint         s_read;     // The mail was read on a "phone"
+static gint         s_second;   // Another arrived, just as that was noticed
+static gint         s_read_second;
 static guint32      s_read_uid;
 
 // Keep the tests away from the real accounts
@@ -118,6 +120,7 @@ static gboolean serve(
         {
             SAY("* 7 EXISTS\r\n* OK [UIDVALIDITY 5] ok\r\n"
                 "* OK [UIDNEXT %d] ok\r\n%s OK [READ-ONLY]\r\n",
+                g_atomic_int_get(&s_second)  ? 104 :
                 g_atomic_int_get(&s_arrived) ? 103 : 101, w[0]);
         }
         else if (strstr(line, "IDLE"))
@@ -134,18 +137,35 @@ static gboolean serve(
         }
         else if (strstr(line, "SEARCH UID 102 UNSEEN"))
         {
+            gboolean read = g_atomic_int_get(&s_read);
+
+            if (read && !g_atomic_int_get(&s_second))
+            {
+                g_atomic_int_set(&s_second, TRUE);
+                SAY("* 10 EXISTS\r\n");
+            }
+
+            SAY("* SEARCH%s\r\n%s OK\r\n", read ? "" : " 102", w[0]);
+        }
+        else if (strstr(line, "SEARCH UID 103 UNSEEN"))
+        {
             SAY("* SEARCH%s\r\n%s OK\r\n",
-                g_atomic_int_get(&s_read) ? "" : " 102", w[0]);
+                g_atomic_int_get(&s_read_second) ? "" : " 103", w[0]);
         }
         else if (strstr(line, "X-GM-RAW"))
         {
             // 101 is a promotion, so only 102 matches
             //
-            SAY("* SEARCH%s\r\n%s OK\r\n", g_atomic_int_get(&s_arrived) ? " 102" : " 100", w[0]);
+            SAY("* SEARCH%s\r\n%s OK\r\n",
+                g_atomic_int_get(&s_read_second) ? "" :
+                g_atomic_int_get(&s_second)      ? " 103" :
+                g_atomic_int_get(&s_arrived)     ? " 102" : " 100", w[0]);
         }
         else if (strstr(line, "SEARCH"))
         {
-            SAY("* SEARCH%s\r\n%s OK\r\n", g_atomic_int_get(&s_arrived) ? " 101 102" : " 100", w[0]);
+            SAY("* SEARCH%s\r\n%s OK\r\n",
+                g_atomic_int_get(&s_second)  ? " 101 102 103" :
+                g_atomic_int_get(&s_arrived) ? " 101 102" : " 100", w[0]);
         }
         else if (strstr(line, "FETCH 102"))
         {
@@ -155,6 +175,14 @@ static gboolean serve(
                 "From: \"Maria \\\"M\\\" Ivanova\" <m@example.com>\r\n\r\n";
 
             SAY("* 9 FETCH (X-GM-MSGID 1278455344230334865 UID 102 "
+                "BODY[HEADER.FIELDS (FROM SUBJECT)] {%d}\r\n%s)\r\n%s OK\r\n",
+                (int) strlen(head), head, w[0]);
+        }
+        else if (strstr(line, "FETCH 103"))
+        {
+            const gchar* head = "Subject: Second\r\nFrom: b@example.com\r\n\r\n";
+
+            SAY("* 10 FETCH (X-GM-MSGID 1 UID 103 "
                 "BODY[HEADER.FIELDS (FROM SUBJECT)] {%d}\r\n%s)\r\n%s OK\r\n",
                 (int) strlen(head), head, w[0]);
         }
@@ -323,18 +351,27 @@ int main(void)
     g_assert_cmpint(s_got->len, ==, 2);
     g_assert_cmpstr(s_got->pdata[0], ==, s_got->pdata[1]);
 
-    // Reading it anywhere is noticed
+    // Reading it anywhere is noticed. Mail that arrives at that very moment
+    // isn't missed, even once it's done looking for the first one.
     //
+    run_for(3000);
     g_atomic_int_set(&s_read, TRUE);
     run_for(5000);
     g_assert_cmpuint(s_read_uid, ==, 102);
+    run_for(5000);
+    g_assert_cmpint(s_got->len, ==, 3);
+    g_assert_true(g_str_has_prefix(s_got->pdata[2], "b@example.com|Second|"));
+    g_atomic_int_set(&s_read_second, TRUE);
+    run_for(5000);
+    g_assert_cmpuint(s_read_uid, ==, 103);
+    run_for(2500);
     mail_watch_stop(watch);
 
     // And then it's over
     //
     watch = mail_watch_start(&config, on_state, on_new, on_read, NULL);
     run_for(1500);
-    g_assert_cmpint(s_got->len, ==, 2);
+    g_assert_cmpint(s_got->len, ==, 3);
     mail_watch_stop(watch);
     run_for(200);
 
@@ -349,10 +386,10 @@ int main(void)
     run_for(200);
     g_assert_true(g_key_file_load_from_file(file, state, 0, NULL));
     g_assert_cmpint(
-        g_key_file_get_integer(file, "me@example.com",  "LastUid", NULL), ==, 102
+        g_key_file_get_integer(file, "me@example.com",  "LastUid", NULL), ==, 103
     );
     g_assert_cmpint(
-        g_key_file_get_integer(file, "you@example.com", "LastUid", NULL), ==, 102
+        g_key_file_get_integer(file, "you@example.com", "LastUid", NULL), ==, 103
     );
 
     // It must never change the mailbox
